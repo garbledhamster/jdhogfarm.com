@@ -160,6 +160,22 @@ test('manual play waits for End Week and explains the first feeding and overhead
   assert.match(await value('cash'), /\$920/);
 });
 
+test('weekly results show which controls are available until the player continues', async t => {
+  const { game, button } = await openGame(t);
+  const barn = button('Barn');
+  const help = game.locator('.farm-help');
+  const speed = game.getByRole('slider', { name: 'Speed' });
+  await button('End Week').click();
+  assert.equal(await barn.isEnabled(), false);
+  assert.equal(await help.isEnabled(), false);
+  assert.equal(await speed.isEnabled(), false);
+  await game.locator('[data-action="continue-week"]').click();
+  assert.equal(await help.isEnabled(), true);
+  assert.equal(await speed.isEnabled(), true);
+  await barn.click();
+  assert.equal(await barn.getAttribute('aria-pressed'), 'true');
+});
+
 test('intro scenes and skip lead to the same farm, even when opening art fails', async t => {
   const first = await openGame(t, { keepIntro: true, viewport: { width: 320, height: 568 }, hasTouch: true });
   const story = first.game.getByRole('region', { name: 'First morning at J&D' });
@@ -431,6 +447,20 @@ test('reduced motion uses still artwork and characters open their actions', asyn
   await game.locator('.farm-character-art').click();
   assert.match(await game.locator('#farm-panel').innerText(), /ledger|cash activity/i);
 });
+
+for (const [layout, options] of [
+  ['desktop', { viewport: { width: 1280, height: 800 } }],
+  ['touch', { viewport: { width: 390, height: 684 }, hasTouch: true, isMobile: true }]
+]) {
+  test(`${layout} keeps the scenery still while the pigs can move`, async t => {
+    const { game, button } = await openGame(t, { ...options, reducedMotion: 'no-preference' });
+    const backdrop = game.locator('.farm-art');
+    assert.match(await backdrop.evaluate(el => getComputedStyle(el).backgroundImage), /pasture\.svg/);
+    assert.match(await game.locator('.farm-pig-art').first().getAttribute('href'), /pig-motion\.svg$/);
+    await button('Barn')[layout === 'touch' ? 'tap' : 'click']();
+    assert.match(await backdrop.evaluate(el => getComputedStyle(el).backgroundImage), /barn\.svg/);
+  });
+}
 
 test('character poses and portraits agree after a pickup and during a shortage', async t => {
   const { game, button } = await openGame(t, { reducedMotion: 'reduce' });

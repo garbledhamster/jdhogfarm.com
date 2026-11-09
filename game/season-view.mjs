@@ -383,7 +383,7 @@ export function renderPanel(panel, state, view, context = {}) {
           <p>Weekly overhead: ${formatCash(OVERHEAD)}. ${week === 1 && !forecast.shortfall && forecast.demand ? `${source === 'clock' ? 'The completed week' : 'Your End Week decision'} fed the herd and posted the $80 bill to the ledger.` : ''}</p>
           <h4>Orders</h4><p>${orders.map(order => `${order.label}: ${labels[order.status]}`).join(' · ')}</p>
           ${events.length ? eventList(events) : ''}`,
-        actions: `<button class="farm-small-button farm-primary-action" type="button" data-action="continue-week">${state.result ? 'See season recap' : 'Continue'}</button>`
+        actions: `<button class="farm-small-button farm-primary-action" type="button" data-action="continue-week">${state.result ? 'See season recap' : `Continue to Week ${view.week}`}</button>`
       };
     }
     case 'help':

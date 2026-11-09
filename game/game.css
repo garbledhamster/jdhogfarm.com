@@ -354,8 +354,13 @@ html:has(.farm-player[open]) {
   visibility: visible;
 }
 
-.farm-places button:hover {
+.farm-places button:not(:disabled):hover {
   background: #ffe3a0;
+}
+
+.farm-places button:disabled,
+.farm-hotspots[inert] .farm-object {
+  opacity: 0.6;
 }
 
 #farm-game .farm-places button:focus-visible {
@@ -512,6 +517,7 @@ html:has(.farm-player[open]) {
   background-size: cover;
 }
 
+/* Still backdrops avoid repainting the full scene while the sprites move. */
 .farm-art[data-view='pasture'] {
   background-image: url('art/pasture.svg');
 }
@@ -529,24 +535,6 @@ html:has(.farm-player[open]) {
 .farm-art[data-view='office'] {
   background-color: #8a623c;
   background-image: url('art/office.svg');
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .farm-art[data-view='pasture'] {
-    background-image: url('art/pasture-motion.svg');
-  }
-
-  .farm-art[data-view='barn'] {
-    background-image: url('art/barn-motion.svg');
-  }
-
-  .farm-art[data-view='orders'] {
-    background-image: url('art/orders-motion.svg');
-  }
-
-  .farm-art[data-view='office'] {
-    background-image: url('art/office-motion.svg');
-  }
 }
 
 .farm-hotspots {

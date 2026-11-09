@@ -134,7 +134,7 @@ function renderClock() {
   setText(ui.clockState, state.result ? 'Season ended' : clock.running ? 'Running' : started ? 'Paused' : 'Manual');
   ui.time.disabled = Boolean(state.result || panel);
   ui.endWeek.disabled = Boolean(state.result || panel);
-  ui.speed.disabled = Boolean(state.result);
+  ui.speed.disabled = Boolean(state.result || panel === 'week-result');
   ui.speed.value = String(clock.speed);
   ui.speed.setAttribute('aria-valuetext', `${clock.speed} times speed`);
   setText(ui.speedValue, `${clock.speed}×`);
@@ -143,7 +143,7 @@ function renderClock() {
   drawProgress();
 }
 
-function renderPlaces(view) {
+function renderPlaces(view, reviewingWeek) {
   const active = state.paddocks.find(plot => plot.status === 'active');
   const alerts = state.result ? {} : {
     pasture: !active ? 'No paddock is supplying forage.' : active.productiveWeeks === 1 ? 'The active paddock has one productive week left.' : '',
@@ -154,6 +154,7 @@ function renderPlaces(view) {
 
   for (const button of ui.scenes) {
     const place = button.dataset.scene;
+    button.disabled = reviewingWeek;
     button.setAttribute('aria-pressed', String(place === scene));
     button.querySelector('.farm-place-badge').classList.toggle('is-visible', Boolean(alerts[place]));
     if (alerts[place]) {
@@ -178,7 +179,11 @@ function renderNotice() {
 
 function render() {
   const view = farm.farmView(state);
+  const reviewingWeek = panel === 'week-result';
   const unreadStory = !state.result && view.week !== readStoryWeek;
+  ui.talk.disabled = reviewingWeek;
+  ui.help.disabled = reviewingWeek;
+  ui.hotspots.inert = reviewingWeek;
   ui.talk.toggleAttribute('data-unread', unreadStory);
   if (unreadStory) ui.talk.setAttribute('aria-description', `New dialogue for Week ${view.week}`);
   else ui.talk.removeAttribute('aria-description');
@@ -193,7 +198,7 @@ function render() {
 
   for (const [key, value] of Object.entries(values)) setText(ui.stats[key], value);
   renderClock();
-  renderPlaces(view);
+  renderPlaces(view, reviewingWeek);
   setText(ui.coachSpeaker, scene === 'office' ? 'Debbie' : 'Joe');
   setText(ui.coach, nextChore(scene, state, view, inspectedFirstPaddock));
   setMarkup(ui.warnings, renderWarnings(state, view));
